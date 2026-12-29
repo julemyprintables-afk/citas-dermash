@@ -1,0 +1,40 @@
+name: Generar APK Citas Dermash
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -o Citas_Dermash_Independiente.zip -d proyecto
+
+      - name: Preparar Gradle
+        run: |
+          chmod +x proyecto/gradlew
+
+      - name: Generar APK
+        run: |
+          cd proyecto
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Citas-Dermash-APK
+          path: proyecto/**/build/outputs/apk/**/*.apk
